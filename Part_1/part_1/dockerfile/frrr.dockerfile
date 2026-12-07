@@ -2,6 +2,12 @@ FROM frrouting/frr:latest
 
 RUN apk add --no-cache busybox
 
-RUN sed -i "s/^bgpd=no/bgpd=yes/" /etc/frr/daemons \
-	&& sed -i "s/^ospfd=no/ospfd=yes/" /etc/frr/daemons \
-	&& sed -i "s/^isisd=no/isisd=yes/" /etc/frr/daemons
+RUN sed -i \ 
+	-e 's/^bgpd=no/bgpd=yes/' \
+	-e 's/^ospfd=no/ospfd=yes/' \
+	-e 's/^isisd=no/isisd=yes/' \
+	/etc/frr/daemons
+
+RUN touch /etc/frr/vtysh.conf \
+	&& chown frr:frr /etc/frr/vtysh.conf \
+	&& chmod 640 /etc/frr/vtysh.conf 
