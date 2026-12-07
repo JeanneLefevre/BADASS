@@ -118,7 +118,8 @@ apt-get install -y \
     vpcs \
     wireshark \
     acl \
-    sudo
+    sudo \ 
+    busybox-static
 
 success "Dépendances système installées."
 
