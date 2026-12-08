@@ -1,9 +1,17 @@
 #!/bin/sh
-R1=$(docker ps --format "{{.Names}}" | grep router_jealefev-1)
+R1=$(docker ps --format "{{.Names}}" | grep GNS3.frrr-jealefev-router-1)
 
 echo $R1
 
 docker exec -i "$R1" sh -c "
-sysctl -w net.ipv4.ip_forward=1
-ip addr add 192.168.1.1/24 dev eth0
+ip link set eth2 up
 "
+
+docker exec -i " R1" vtysh -c "
+conf t
+int eth2
+ip addr 192.168.10.1/24
+no shutdown
+end
+"
+

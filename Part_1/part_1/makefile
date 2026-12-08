@@ -15,7 +15,7 @@ clean:
 # You can open the GNS3 project, turn everything on and then use make scripts that will setup connection between the router and the host machine
 
 open:
-	gns3 ./GNS3_Project/a.gns3project
+	gns3 ./GNS3_Project/ici.gns3project
 scripts:
 	chmod +x ./scripts/node_scripts/router_1.sh \
 	         ./scripts/node_scripts/host_1.sh \
