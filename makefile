@@ -4,7 +4,7 @@ all: build
 
 build: 
 	docker build -t alpine-jealefev-host -f ./dockerfile/alpine.dockerfile .
-	docker build -t frrr-jealefev-host -f ./dockerfile/frrr.dockerfile .
+	docker build -t frrr-jealefev-router -f ./dockerfile/frrr.dockerfile .
 down:
 	- docker stop alpine-jealefev-host
 	- docker stop frrr-jealefev-host
