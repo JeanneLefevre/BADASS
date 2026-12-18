@@ -1,6 +1,6 @@
 FROM frrouting/frr:latest
 
-RUN apk add --no-cache busybox
+RUN apk add --no-cache busybox iproute2 iputils
 
 RUN sed -i \ 
 	-e 's/^bgpd=no/bgpd=yes/' \

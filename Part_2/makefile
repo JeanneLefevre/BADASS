@@ -3,8 +3,8 @@ all: open
 #If the images have not been created before we can build them from this, and use them in GNS3 (Edit -> Preferences -> Docker Contrainer -> new -> use the images created from there)
 
 build: 
-	docker build -t alpin-jealefev -f ./dockerfile/alpine.dockerfile .
-	docker build -t frrr-jealefev -f ./dockerfile/frrr.dockerfile .
+	docker build -t alpine-jealefev-host -f ./dockerfile/alpine.dockerfile .
+	docker build -t frrr-jealefev-router -f ./dockerfile/frrr.dockerfile .
 down:
 	- docker stop alpin
 	- docker stop frrr
@@ -15,7 +15,7 @@ clean:
 # You can open the GNS3 project, turn everything on and then use make scripts that will setup connection between the router and the host machine
 
 open:
-	gns3 ./GNS3_Project/Part1.gns3project
+	gns3 ./GNS3_Project/Part2.gns3project
 scripts:
 	chmod +x ./scripts/node_scripts/router_1.sh \
 	         ./scripts/node_scripts/host_1.sh \
