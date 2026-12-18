@@ -1,38 +1,32 @@
+R1 = $(shell docker ps --format "{{.Names}}" | grep router-1 | head -1)
+R2 = $(shell docker ps --format "{{.Names}}" | grep router-2 | head -1)
+H1 = $(shell docker ps --format "{{.Names}}" | grep host-1 | head -1)
+H2 = $(shell docker ps --format "{{.Names}}" | grep host-2 | head -1)
+
 all: open
-
-#If the images have not been created before we can build them from this, and use them in GNS3 (Edit -> Preferences -> Docker Contrainer -> new -> use the images created from there)
-
-build: 
-	docker build -t alpine-jealefev-host -f ./dockerfile/alpine.dockerfile .
-	docker build -t frrr-jealefev-router -f ./dockerfile/frrr.dockerfile .
-down:
-	- docker stop alpin
-	- docker stop frrr
-clean:
-	- docker rm alpin
-	- docker rm frrr
-
-# You can open the GNS3 project, turn everything on and then use make scripts that will setup connection between the router and the host machine
 
 open:
 	gns3 ./GNS3_Project/Part2.gns3project
-scripts:
-	chmod +x ./scripts/node_scripts/router_1.sh \
-	         ./scripts/node_scripts/host_1.sh \
-	./scripts/node_scripts/router_1.sh
-	./scripts/node_scripts/host_1.sh
 
-# You can use the check to ping between the machines so we can show the connection between them
+reset:
+	docker exec -i $(R1) sh < scripts/reset.sh
+	docker exec -i $(R2) sh < scripts/reset.sh
+
+static: reset
+	docker exec -i $(R1) sh < scripts/static/router_1.sh
+	docker exec -i $(R2) sh < scripts/static/router_2.sh
+	docker exec -i $(H1) sh < scripts/static/host_1.sh
+	docker exec -i $(H2) sh < scripts/static/host_2.sh
+
+multicast: reset
+	docker exec -i $(R1) sh < scripts/multicast/router_1.sh
+	docker exec -i $(R2) sh < scripts/multicast/router_2.sh
+	docker exec -i $(H1) sh < scripts/multicast/host_1.sh
+	docker exec -i $(H2) sh < scripts/multicast/host_2.sh
+
 check:
-	R1=$$(docker ps --format "{{.Names}}" | grep router_jealefev-1 || true); \
-	H1=$$(docker ps --format "{{.Names}}" | grep host_jealefev-1 || true); \
-	docker exec -i $$R1 sh << EOF 
-	ping 10.1.1.2 
-	EOF 
-	docker exec -i $$H1 sh << EOF
-	ping 192.168.2.10
-	EOF
+	docker exec $(H1) ping -c 3 192.168.10.2
+	docker exec $(R1) ip -d link show vxlan10
+	docker exec $(R1) bridge fdb show br br0
 
-re: build down clean up
-
-.PHONY: all build down clean open scripts check re
+.PHONY: all open reset static multicast check
